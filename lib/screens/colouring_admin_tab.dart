@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/colouring_service.dart';
 import '../theme.dart';
+import 'dart:typed_data';
 
 class ColouringAdminTab extends StatefulWidget {
   const ColouringAdminTab({super.key});
