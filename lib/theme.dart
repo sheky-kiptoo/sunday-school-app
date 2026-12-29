@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 
 
-// 3. Plum and marigold
+// 1. Forest and sunshine
 class AppColors {
-  static const navy = Color(0xFF5B2A86);
-  static const navyLight = Color(0xFF8C5BB5);
-  static const gold = Color(0xFFF5A623);
-  static const background = Color(0xFFFBF7FF);
-  static const field = Color(0xFFEEE5F7);
+  static const navy = Color(0xFF1E6B45);
+  static const navyLight = Color(0xFF3F9A68);
+  static const gold = Color(0xFFF2B705);
+  static const background = Color(0xFFFFF9E8);
+  static const field = Color(0xFFE3F2E6);
   static const surface = Color(0xFFFFFFFF);
-  static const border = Color(0xFFE0D3EE);
+  static const border = Color(0xFFCFE5D3);
 }
-const classColors = [Color(0xFF5B2A86), Color(0xFFF5A623), Color(0xFF2E9E8F)];
-// Both colours are the same, so this is a flat fill with no shine.
+const classColors = [Color(0xFF1E6B45), Color(0xFFF2B705), Color(0xFFB5532F)];
 const appGradient = LinearGradient(colors: [AppColors.navy, AppColors.navy]);
 
 ThemeData buildTheme() {
