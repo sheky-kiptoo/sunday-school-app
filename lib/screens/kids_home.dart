@@ -93,8 +93,9 @@ class _KidsHomeState extends State<KidsHome> {
                 future: events,
                 builder: (context, snapshot) {
                   final list = snapshot.data;
-                  if (list == null || list.isEmpty)
+                  if (list == null || list.isEmpty) {
                     return const SizedBox.shrink();
+                  }
                   return Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: UpcomingEventsCard(events: list),
