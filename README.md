@@ -2,7 +2,7 @@
 
 A web app that helps a church Sunday school run its Sundays. Teachers take the register, record the offering and read the week's lesson. Admins plan lessons and follow attendance. Children get a friendly area with a story, songs, games and colouring pages.
 
-Built for [Church name], Kenya, by [your name].
+Built for Christ Compassion Ministry, Kenya, by Shekinah .
 
 **Live app:** https://sheky-kiptoo.github.io/sunday-school-app/
 
