@@ -95,6 +95,3 @@ A second workflow pings the database every few days so a free Supabase project d
 - Database SQL and Edge Function code stored in a `supabase/` folder so the project can be rebuilt from scratch
 - Final Sunday lock rules
 
-## Licence
-
-[Choose a licence, or leave this out]
