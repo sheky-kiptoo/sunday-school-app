@@ -1,4 +1,6 @@
+// Copy this file to config.dart and fill in your own project values.
+// config.dart is ignored by Git, so real keys never reach GitHub.
 class Config {
-  static const supabaseUrl = 'https://ssshhrndgwmkcxbufzbw.supabase.co';
-  static const supabaseKey = 'sb_publishable_-Pd2XxW1nvkqy9hA0MbB3A_boqf3U5o';
+  static const supabaseUrl = 'https://YOUR-PROJECT-ID.supabase.co';
+  static const supabaseKey = 'YOUR-PUBLISHABLE-KEY';
 }
