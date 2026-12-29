@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import '../theme.dart';
+import 'colouring_admin_tab.dart';
 import 'events_tab.dart';
 import 'lessons_tab.dart';
 
@@ -10,7 +10,7 @@ class PlanTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const DefaultTabController(
-      length: 2,
+      length: 3,
       child: Column(
         children: [
           TabBar(
@@ -19,9 +19,14 @@ class PlanTab extends StatelessWidget {
             tabs: [
               Tab(text: 'Lessons'),
               Tab(text: 'Events'),
+              Tab(text: 'Colouring'),
             ],
           ),
-          Expanded(child: TabBarView(children: [LessonsTab(), EventsTab()])),
+          Expanded(
+            child: TabBarView(
+              children: [LessonsTab(), EventsTab(), ColouringAdminTab()],
+            ),
+          ),
         ],
       ),
     );

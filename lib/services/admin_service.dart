@@ -135,6 +135,7 @@ class AdminService {
     String? memoryVerse,
     required String content,
     String? kidsSummary,
+    String? puzzleWords,
     String? videoUrl,
     required bool approved,
   }) async {
@@ -147,6 +148,7 @@ class AdminService {
       'memory_verse': memoryVerse,
       'content': content,
       'kids_summary': kidsSummary,
+      'puzzle_words': puzzleWords,
       'video_url': videoUrl,
       'status': approved ? 'approved' : 'draft',
       'approved_by': approved ? userId : null,

@@ -23,6 +23,7 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
   final contentController = TextEditingController();
   final videoController = TextEditingController();
   final kidsController = TextEditingController();
+  final puzzleController = TextEditingController();
 
   late DateTime date;
   int? classId;
@@ -47,6 +48,7 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
       verseController.text = (l['memory_verse'] as String?) ?? '';
       contentController.text = (l['content'] as String?) ?? '';
       kidsController.text = (l['kids_summary'] as String?) ?? '';
+      puzzleController.text = (l['puzzle_words'] as String?) ?? '';
       videoController.text = (l['video_url'] as String?) ?? '';
       approved = l['status'] == 'approved';
     }
@@ -61,6 +63,7 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
     contentController.dispose();
     videoController.dispose();
     kidsController.dispose();
+    puzzleController.dispose();
     super.dispose();
   }
 
@@ -117,12 +120,13 @@ I need a Sunday school lesson for the ${c['name']} class (children aged $ages) f
 
 The theme or Bible passage is: [TYPE THE THEME OR PASSAGE HERE]
 
-Please reply in exactly this format, using these five labels:
+Please reply in exactly this format, using these six labels:
 TITLE: a short, child-friendly title
 SCRIPTURE: the Bible passage
 MEMORY VERSE: one short verse with its reference
 LESSON: a lesson of about 20 to 30 minutes with an opening question, the Bible story told simply, three discussion questions, one simple activity, and a closing prayer
 FOR CHILDREN: a very short, friendly retelling for the children themselves, in 4 to 6 simple sentences, with no questions
+KEY WORDS: 6 to 8 single words from the story, separated by commas, for a word search
 
 Use simple words for this age group, stay faithful to the Bible passage, and avoid anything frightening for young children.''';
 
@@ -137,6 +141,7 @@ Use simple words for this age group, stay faithful to the Bible passage, and avo
       'MEMORY VERSE',
       'LESSON',
       'FOR CHILDREN',
+      'KEY WORDS',
     ];
     final parts = <String, StringBuffer>{};
     String? current;
@@ -183,6 +188,7 @@ Use simple words for this age group, stay faithful to the Bible passage, and avo
       if (p['MEMORY VERSE'] != null) verseController.text = p['MEMORY VERSE']!;
       if (p['LESSON'] != null) contentController.text = p['LESSON']!;
       if (p['FOR CHILDREN'] != null) kidsController.text = p['FOR CHILDREN']!;
+      if (p['KEY WORDS'] != null) puzzleController.text = p['KEY WORDS']!;
     });
     message('Filled in', 'Please review and edit it before saving.');
   }
@@ -213,6 +219,7 @@ Use simple words for this age group, stay faithful to the Bible passage, and avo
         memoryVerse: orNull(verseController),
         content: contentController.text.trim(),
         kidsSummary: orNull(kidsController),
+        puzzleWords: orNull(puzzleController),
         videoUrl: orNull(videoController),
         approved: approve,
       );
@@ -386,10 +393,22 @@ Use simple words for this age group, stay faithful to the Bible passage, and avo
                     ),
                     const SizedBox(height: 14),
                     TextField(
-                      controller: videoController,
-                      keyboardType: TextInputType.url,
+                      controller: puzzleController,
                       decoration: const InputDecoration(
-                        labelText: 'Video or song link (optional)',
+                        labelText: 'Word search words (optional)',
+                        helperText: 'Single words, separated by commas',
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: videoController,
+                      minLines: 2,
+                      maxLines: null,
+                      keyboardType: TextInputType.multiline,
+                      decoration: const InputDecoration(
+                        labelText: 'Songs & videos (optional)',
+                        helperText: 'One per line: Title | link',
+                        alignLabelWithHint: true,
                       ),
                     ),
                     const SizedBox(height: 24),

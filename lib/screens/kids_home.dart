@@ -31,7 +31,16 @@ class _KidsHomeState extends State<KidsHome> {
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
-              Text(g.emoji, style: const TextStyle(fontSize: 44)),
+                            Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: g.color.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(g.emoji, style: const TextStyle(fontSize: 34)),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
