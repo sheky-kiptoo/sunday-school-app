@@ -2,7 +2,7 @@
 
 A web app that helps a church Sunday school run its Sundays. Teachers take the register, record the offering and read the week's lesson. Admins plan lessons and follow attendance. Children get a friendly area with a story, songs, games and colouring pages.
 
-Built for [Church name], Kenya, by [your name].
+Built for Christ Compassion Ministry, Kenya, by Shekinah .
 
 **Live app:** https://sheky-kiptoo.github.io/sunday-school-app/
 
@@ -95,6 +95,3 @@ A second workflow pings the database every few days so a free Supabase project d
 - Database SQL and Edge Function code stored in a `supabase/` folder so the project can be rebuilt from scratch
 - Final Sunday lock rules
 
-## Licence
-
-[Choose a licence, or leave this out]
