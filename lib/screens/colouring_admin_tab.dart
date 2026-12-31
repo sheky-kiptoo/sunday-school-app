@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../services/colouring_service.dart';
 import '../theme.dart';
+
 import 'dart:typed_data';
+
+import '../services/sunday_service.dart';
 
 class ColouringAdminTab extends StatefulWidget {
   const ColouringAdminTab({super.key});
@@ -81,7 +85,10 @@ class _ColouringAdminTabState extends State<ColouringAdminTab> {
     );
     if (ok != true) return;
     try {
-      await ColouringService.delete(p['id'] as String, p['image_path'] as String);
+      await ColouringService.delete(
+        p['id'] as String,
+        p['image_path'] as String,
+      );
       reload();
     } catch (_) {
       message('Could not delete', 'Check your internet and try again.');
@@ -117,7 +124,10 @@ class _ColouringAdminTabState extends State<ColouringAdminTab> {
                     children: [
                       const Text('Could not load. Check your internet.'),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: reload, child: const Text('Retry')),
+                      FilledButton(
+                        onPressed: reload,
+                        child: const Text('Retry'),
+                      ),
                     ],
                   ),
                 );
@@ -156,10 +166,14 @@ class _ColouringAdminTabState extends State<ColouringAdminTab> {
                                   height: 72,
                                   color: Colors.white,
                                   child: Image.network(
-                                    ColouringService.url(p['image_path'] as String),
+                                    ColouringService.url(
+                                      p['image_path'] as String,
+                                    ),
                                     fit: BoxFit.contain,
                                     errorBuilder: (context, error, stack) =>
-                                        const Icon(Icons.image_not_supported_outlined),
+                                        const Icon(
+                                          Icons.image_not_supported_outlined,
+                                        ),
                                   ),
                                 ),
                               ),
@@ -177,13 +191,17 @@ class _ColouringAdminTabState extends State<ColouringAdminTab> {
                                     ),
                                     Text(
                                       '${ageLabel(p['class_id'])}  •  '
-                                      '${p['status'] == 'approved' ? 'Approved' : 'Draft'}',
+                                      '${p['status'] == 'approved' ? 'Approved' : 'Draft'}'
+                                      '${p['service_date'] == null ? '' : '  •  ${p['service_date']}'}',
                                     ),
                                   ],
                                 ),
                               ),
                               if (p['status'] == 'approved')
-                                const Icon(Icons.check_circle, color: AppColors.navy)
+                                const Icon(
+                                  Icons.check_circle,
+                                  color: AppColors.navy,
+                                )
                               else
                                 TextButton(
                                   onPressed: () => approve(p['id'] as String),
@@ -222,6 +240,7 @@ class _AddPictureDialogState extends State<_AddPictureDialog> {
   String ext = '';
   String mime = '';
   int ageId = 0; // 0 means all ages
+  DateTime? sunday; // null means any Sunday
   bool saving = false;
   String? error;
 
@@ -255,7 +274,9 @@ class _AddPictureDialogState extends State<_AddPictureDialog> {
 
     final data = await file.readAsBytes();
     if (data.length > ColouringService.maxBytes) {
-      setState(() => error = 'That picture is over 3 MB. Please choose a smaller one.');
+      setState(
+        () => error = 'That picture is over 3 MB. Please choose a smaller one.',
+      );
       return;
     }
     setState(() {
@@ -264,6 +285,17 @@ class _AddPictureDialogState extends State<_AddPictureDialog> {
       mime = m!;
       error = null;
     });
+  }
+
+  Future<void> pickSunday() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: sunday ?? SundayService.thisSunday(),
+      firstDate: DateTime(2024),
+      lastDate: DateTime(2035),
+      selectableDayPredicate: (d) => d.weekday == DateTime.sunday,
+    );
+    if (picked != null) setState(() => sunday = picked);
   }
 
   Future<void> save(bool approved) async {
@@ -284,6 +316,7 @@ class _AddPictureDialogState extends State<_AddPictureDialog> {
       await ColouringService.add(
         title: title,
         classId: ageId == 0 ? null : ageId,
+        serviceDate: sunday,
         bytes: bytes!,
         ext: ext,
         mime: mime,
@@ -330,7 +363,9 @@ class _AddPictureDialogState extends State<_AddPictureDialog> {
             OutlinedButton.icon(
               onPressed: saving ? null : pick,
               icon: const Icon(Icons.image_outlined),
-              label: Text(bytes == null ? 'Choose a picture' : 'Choose a different one'),
+              label: Text(
+                bytes == null ? 'Choose a picture' : 'Choose a different one',
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -343,11 +378,42 @@ class _AddPictureDialogState extends State<_AddPictureDialog> {
               initialValue: ageId,
               items: const [
                 DropdownMenuItem(value: 0, child: Text('All ages')),
-                DropdownMenuItem(value: 1, child: Text('Champions 1 (under 6)')),
+                DropdownMenuItem(
+                  value: 1,
+                  child: Text('Champions 1 (under 6)'),
+                ),
                 DropdownMenuItem(value: 2, child: Text('Champions 2 (6 to 9)')),
-                DropdownMenuItem(value: 3, child: Text('Champions 3 (10 to 13)')),
+                DropdownMenuItem(
+                  value: 3,
+                  child: Text('Champions 3 (10 to 13)'),
+                ),
               ],
               onChanged: saving ? null : (v) => setState(() => ageId = v ?? 0),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: saving ? null : pickSunday,
+                    icon: const Icon(Icons.calendar_month),
+                    label: Text(
+                      sunday == null
+                          ? 'For any Sunday'
+                          : SundayService.prettyDate(sunday!),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                if (sunday != null)
+                  IconButton(
+                    tooltip: 'Any Sunday',
+                    icon: const Icon(Icons.close),
+                    onPressed: saving
+                        ? null
+                        : () => setState(() => sunday = null),
+                  ),
+              ],
             ),
             const SizedBox(height: 8),
             const Text(
@@ -357,7 +423,10 @@ class _AddPictureDialogState extends State<_AddPictureDialog> {
             if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(error!, style: TextStyle(color: Colors.red.shade700)),
+                child: Text(
+                  error!,
+                  style: TextStyle(color: Colors.red.shade700),
+                ),
               ),
           ],
         ),

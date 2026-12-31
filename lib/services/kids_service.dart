@@ -20,8 +20,8 @@ class KidsGroup {
   // White text on dark colours, dark text on light ones
   Color get onColor =>
       ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-          ? Colors.white
-          : const Color(0xFF263238);
+      ? Colors.white
+      : const Color(0xFF263238);
 }
 
 class KidsVideo {
@@ -71,12 +71,26 @@ class KidsService {
   }
 
   static Future<List<Map<String, dynamic>>> coloring(int classId) async {
-    final rows = await _db.rpc('kids_coloring', params: {'p_class_id': classId});
+    final rows = await _db.rpc(
+      'kids_coloring',
+      params: {'p_class_id': classId},
+    );
     return List<Map<String, dynamic>>.from(rows as List);
   }
 
   static String pictureUrl(String path) =>
       _db.storage.from('coloring').getPublicUrl(path);
+
+  // Same picture, but the browser saves it instead of just showing it
+  static String pictureDownloadUrl(String path, String title) {
+    final ext = path.contains('.') ? path.split('.').last : 'png';
+    final cleaned = title
+        .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
+        .trim()
+        .replaceAll(' ', '_');
+    final name = '${cleaned.isEmpty ? 'colouring_page' : cleaned}.$ext';
+    return '${pictureUrl(path)}?download=${Uri.encodeQueryComponent(name)}';
+  }
 
   // One per line: "Title | link". A line with only a link works too.
   static List<KidsVideo> parseVideos(String raw) {
@@ -92,7 +106,9 @@ class KidsService {
         link = text.substring(bar + 1).trim();
       }
       if (!link.startsWith('http')) continue;
-      list.add(KidsVideo(title.isEmpty ? 'Watch ${list.length + 1}' : title, link));
+      list.add(
+        KidsVideo(title.isEmpty ? 'Watch ${list.length + 1}' : title, link),
+      );
     }
     return list;
   }

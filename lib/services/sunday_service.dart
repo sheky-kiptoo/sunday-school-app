@@ -273,4 +273,19 @@ class SundayService {
   static Future<void> cancelAbsenceRequest(String id) async {
     await _db.from('absence_requests').delete().eq('id', id);
   }
+    // This Sunday's approved colouring page for a class (or one for every class)
+  static Future<Map<String, dynamic>?> colouringFor(
+    int classId,
+    DateTime sunday,
+  ) async {
+    return await _db
+        .from('coloring_pages')
+        .select()
+        .eq('status', 'approved')
+        .eq('service_date', dbDate(sunday))
+        .or('class_id.is.null,class_id.eq.$classId')
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+  }
 }

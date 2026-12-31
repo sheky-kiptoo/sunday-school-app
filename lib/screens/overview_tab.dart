@@ -49,7 +49,49 @@ class _OverviewTabState extends State<OverviewTab> {
             color: AppColors.navy,
           ),
           const SizedBox(width: 6),
-          Expanded(child: Text(text)),
+          Expanded(
+            child: Text(
+              t['submittedText'] == null
+                  ? text
+                  : '$text • ${t['submittedText']}',
+            ),
+          ),
+          if (t['submittedSlot'] != null && t['submittedSlot'] != 'during')
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 18,
+              color: Colors.orange.shade800,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget timingRow(String text, String slot) {
+    const labels = {
+      'during': 'During class',
+      'before': 'Before class',
+      'after': 'After class',
+      'edited': 'Edited after class',
+    };
+    final ok = slot == 'during';
+    final color = ok ? AppColors.navy : Colors.orange.shade800;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Icon(
+            ok ? Icons.schedule : Icons.warning_amber_rounded,
+            size: 18,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              '$text • ${labels[slot]}',
+              style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
@@ -89,6 +131,11 @@ class _OverviewTabState extends State<OverviewTab> {
                   ? 'Offering: ${AdminService.money(c['offering'] as double)}'
                   : 'Offering not entered yet',
             ),
+            if (c['registerText'] != null)
+              timingRow(
+                c['registerText'] as String,
+                c['registerSlot'] as String,
+              ),
             const SizedBox(height: 6),
             if (teachers.isEmpty)
               const Text(

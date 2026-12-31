@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 // 1. Forest and sunshine
 class AppColors {
   static const navy = Color(0xFF1E6B45);
@@ -11,6 +10,7 @@ class AppColors {
   static const surface = Color(0xFFFFFFFF);
   static const border = Color(0xFFCFE5D3);
 }
+
 const classColors = [Color(0xFF1E6B45), Color(0xFFF2B705), Color(0xFFB5532F)];
 const appGradient = LinearGradient(colors: [AppColors.navy, AppColors.navy]);
 

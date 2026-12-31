@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:sunday_school_app/widgets/colouring_card.dart';
 
 import '../services/sunday_service.dart';
 import '../theme.dart';
@@ -44,6 +44,21 @@ class TeacherHomeTab extends StatelessWidget {
     this.absenceCard,
     required this.events,
   });
+
+  Widget lessonExtra(IconData icon, String title, dynamic value) {
+    final text = ((value as String?) ?? '').trim();
+    if (text.isEmpty) return const SizedBox.shrink();
+    return ExpansionTile(
+      shape: const Border(),
+      collapsedShape: const Border(),
+      tilePadding: EdgeInsets.zero,
+      leading: Icon(icon, color: AppColors.navy),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      childrenPadding: const EdgeInsets.only(bottom: 12),
+      children: [Text(text, style: const TextStyle(fontSize: 16))],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -207,13 +222,26 @@ class TeacherHomeTab extends StatelessWidget {
                             lesson!['content'] as String,
                             style: const TextStyle(fontSize: 16),
                           ),
+                          const SizedBox(height: 8),
+                          lessonExtra(
+                            Icons.music_note,
+                            'Song',
+                            lesson!['song'],
+                          ),
+                          lessonExtra(
+                            Icons.theater_comedy,
+                            'Skit',
+                            lesson!['skit'],
+                          ),
                         ],
                       ),
                     ),
                   ),
 
                 const SizedBox(height: 16),
-
+                if (classId != null) ...[
+                  TeacherColouringCard(classId: classId!, sunday: sunday),
+                ],
                 // Absence card
                 if (absenceCard != null) ...[
                   absenceCard!,

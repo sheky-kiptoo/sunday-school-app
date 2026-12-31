@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../services/kids_service.dart';
 
 class ColouringScreen extends StatelessWidget {
   final KidsGroup group;
   final List<Map<String, dynamic>> pictures;
 
-  const ColouringScreen({super.key, required this.group, required this.pictures});
+  const ColouringScreen({
+    super.key,
+    required this.group,
+    required this.pictures,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +44,11 @@ class ColouringScreen extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: () => Get.to(
-                    () => _PictureViewer(group: group, title: title, url: url),
+                    () => _PictureViewer(
+                      group: group,
+                      title: title,
+                      path: p['image_path'] as String,
+                    ),
                   ),
                   child: Column(
                     children: [
@@ -81,16 +90,16 @@ class ColouringScreen extends StatelessWidget {
 class _PictureViewer extends StatelessWidget {
   final KidsGroup group;
   final String title;
-  final String url;
+  final String path;
 
   const _PictureViewer({
     required this.group,
     required this.title,
-    required this.url,
+    required this.path,
   });
 
-  Future<void> openPicture() async {
-    final ok = await KidsService.openLink(url);
+  Future<void> open(String link) async {
+    final ok = await KidsService.openLink(link);
     if (!ok) {
       Get.snackbar(
         'Oops',
@@ -103,6 +112,7 @@ class _PictureViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final url = KidsService.pictureUrl(path);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: group.color,
@@ -129,27 +139,48 @@ class _PictureViewer extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'Open the picture to print it or save it. '
+                    'Download the picture and print it. '
                     'Then colour it with crayons! 🖍️',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 16),
                   ),
                   const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: FilledButton.icon(
-                      onPressed: openPicture,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: group.color,
-                        foregroundColor: group.onColor,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 52,
+                          child: FilledButton.icon(
+                            onPressed: () => open(
+                              KidsService.pictureDownloadUrl(path, title),
+                            ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: group.color,
+                              foregroundColor: group.onColor,
+                            ),
+                            icon: const Icon(Icons.download),
+                            label: const Text(
+                              'Download',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                      icon: const Icon(Icons.print_outlined),
-                      label: const Text(
-                        'Print or save',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SizedBox(
+                          height: 52,
+                          child: OutlinedButton.icon(
+                            onPressed: () => open(url),
+                            icon: const Icon(Icons.print_outlined),
+                            label: const Text('Open to print'),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),

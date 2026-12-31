@@ -6,7 +6,7 @@ import '../services/auth_service.dart';
 import '../theme.dart';
 import '../widgets/change_password_dialog.dart';
 import 'welcome_screen.dart';
-
+import '../widgets/class_time_dialog.dart';
 
 class ProfileTab extends StatelessWidget {
   final Map<String, dynamic>? profile;
@@ -101,6 +101,17 @@ class ProfileTab extends StatelessWidget {
                 child: Column(
                   children: [
                     const Divider(height: 1),
+                    if (role == 'admin') ...[
+                      ListTile(
+                        leading: const Icon(Icons.schedule),
+                        title: const Text('Class time'),
+                        subtitle: const Text(
+                          'Used to check when registers are taken',
+                        ),
+                        onTap: () => showClassTimeDialog(context),
+                      ),
+                      const Divider(height: 1),
+                    ],
                     ListTile(
                       leading: const Icon(Icons.edit_outlined),
                       title: const Text('Edit name'),

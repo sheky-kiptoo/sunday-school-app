@@ -24,6 +24,9 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
   final videoController = TextEditingController();
   final kidsController = TextEditingController();
   final puzzleController = TextEditingController();
+  final songController = TextEditingController();
+  final skitController = TextEditingController();
+  final ideaController = TextEditingController();
 
   late DateTime date;
   int? classId;
@@ -49,6 +52,9 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
       contentController.text = (l['content'] as String?) ?? '';
       kidsController.text = (l['kids_summary'] as String?) ?? '';
       puzzleController.text = (l['puzzle_words'] as String?) ?? '';
+      songController.text = (l['song'] as String?) ?? '';
+      skitController.text = (l['skit'] as String?) ?? '';
+      ideaController.text = (l['colouring_idea'] as String?) ?? '';
       videoController.text = (l['video_url'] as String?) ?? '';
       approved = l['status'] == 'approved';
     }
@@ -64,6 +70,9 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
     videoController.dispose();
     kidsController.dispose();
     puzzleController.dispose();
+    songController.dispose();
+    skitController.dispose();
+    ideaController.dispose();
     super.dispose();
   }
 
@@ -109,29 +118,63 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
       message('Prompt', 'Choose a class first');
       return;
     }
+    // Change this to the Bible translation your church uses
+    const translation = 'NIV';
+
     final c = classes.firstWhere((c) => c['id'] == classId);
     final minAge = c['min_age'] as int;
     final maxAge = c['max_age'] as int;
     final ages = minAge == 0 ? 'under ${maxAge + 1}' : '$minAge to $maxAge';
+    final skitLength = classId == 1
+        ? 'about 1 minute, with lots of actions and very few words'
+        : 'about 2 to 3 minutes';
 
     final prompt =
         '''
 I need a Sunday school lesson for the ${c['name']} class (children aged $ages) for ${SundayService.prettyDate(date)}.
 
 The theme or Bible passage is: [TYPE THE THEME OR PASSAGE HERE]
+Quote the Bible from the $translation translation.
 
-Please reply in exactly this format, using these six labels:
+Please reply in exactly this format, using these nine labels, each at the start of its own line and followed by a colon:
 TITLE: a short, child-friendly title
 SCRIPTURE: the Bible passage
 MEMORY VERSE: one short verse with its reference
 LESSON: a lesson of about 20 to 30 minutes with an opening question, the Bible story told simply, three discussion questions, one simple activity, and a closing prayer
 FOR CHILDREN: a very short, friendly retelling for the children themselves, in 4 to 6 simple sentences, with no questions
+SONG: if it fits the lesson, a short ORIGINAL song of 4 to 8 lines about the lesson, written to a well-known children's tune that you name, with simple actions in brackets. Do not copy the words of any existing song.
+SKIT: a skit of $skitLength for a teacher and 2 or 3 children. Give each character a name, put the name before each line, add stage directions in brackets, and end with the main lesson point.
+COLOURING IDEA: one sentence describing a single simple scene from the story that could be drawn as a colouring page
 KEY WORDS: 6 to 8 single words from the story, separated by commas, for a word search
 
 Use simple words for this age group, stay faithful to the Bible passage, and avoid anything frightening for young children.''';
 
     await Clipboard.setData(ClipboardData(text: prompt));
     message('Prompt copied', 'Paste it into ChatGPT and fill in the theme.');
+  }
+
+  Future<void> copyColouringPrompt() async {
+    final idea = ideaController.text.trim();
+    if (idea.isEmpty) {
+      message(
+        'Colouring',
+        'Paste the AI reply first, or type a colouring idea.',
+      );
+      return;
+    }
+    final detail = classId == 1
+        ? 'very simple, with big shapes and only a few details'
+        : classId == 2
+        ? 'simple, with medium-sized shapes'
+        : 'with a little more detail';
+    final prompt =
+        'Create a black and white colouring page for children. '
+        '$idea. Clean thick black outlines on a plain white background, '
+        'no shading, no grey, no colour, and no words or letters anywhere '
+        'in the picture. Friendly faces, $detail. Portrait page that '
+        'prints well on A4.';
+    await Clipboard.setData(ClipboardData(text: prompt));
+    message('Copied', 'Paste it into ChatGPT to make the picture.');
   }
 
   Map<String, String> parseReply(String text) {
@@ -142,6 +185,10 @@ Use simple words for this age group, stay faithful to the Bible passage, and avo
       'LESSON',
       'FOR CHILDREN',
       'KEY WORDS',
+      'SONG',
+      'SKIT',
+      'COLOURING IDEA',
+      'COLORING IDEA',
     ];
     final parts = <String, StringBuffer>{};
     String? current;
@@ -189,6 +236,10 @@ Use simple words for this age group, stay faithful to the Bible passage, and avo
       if (p['LESSON'] != null) contentController.text = p['LESSON']!;
       if (p['FOR CHILDREN'] != null) kidsController.text = p['FOR CHILDREN']!;
       if (p['KEY WORDS'] != null) puzzleController.text = p['KEY WORDS']!;
+      if (p['SONG'] != null) songController.text = p['SONG']!;
+      if (p['SKIT'] != null) skitController.text = p['SKIT']!;
+      final idea = p['COLOURING IDEA'] ?? p['COLORING IDEA'];
+      if (idea != null) ideaController.text = idea;
     });
     message('Filled in', 'Please review and edit it before saving.');
   }
@@ -220,6 +271,9 @@ Use simple words for this age group, stay faithful to the Bible passage, and avo
         content: contentController.text.trim(),
         kidsSummary: orNull(kidsController),
         puzzleWords: orNull(puzzleController),
+        song: orNull(songController),
+        skit: orNull(skitController),
+        colouringIdea: orNull(ideaController),
         videoUrl: orNull(videoController),
         approved: approve,
       );
@@ -389,6 +443,43 @@ Use simple words for this age group, stay faithful to the Bible passage, and avo
                         helperText:
                             'A short, simple retelling. Not the teacher notes.',
                         alignLabelWithHint: true,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: songController,
+                      minLines: 3,
+                      maxLines: null,
+                      decoration: const InputDecoration(
+                        labelText: 'Song (optional, for teachers)',
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: skitController,
+                      minLines: 4,
+                      maxLines: null,
+                      decoration: const InputDecoration(
+                        labelText: 'Skit (optional, for teachers)',
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: ideaController,
+                      minLines: 2,
+                      maxLines: null,
+                      decoration: InputDecoration(
+                        labelText: 'Colouring idea',
+                        helperText:
+                            'Tap the copy icon for a ready-made image prompt',
+                        alignLabelWithHint: true,
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.copy),
+                          tooltip: 'Copy colouring prompt',
+                          onPressed: copyColouringPrompt,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),
